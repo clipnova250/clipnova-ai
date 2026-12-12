@@ -1,7 +1,5 @@
 
-
 import streamlit as st
-import re
 
 st.set_page_config(
     page_title="ClipNova AI",
@@ -12,65 +10,68 @@ st.set_page_config(
 st.title("🎬 ClipNova AI")
 st.subheader("Turn long videos into short-form content")
 
-st.markdown(
-    "Create engaging clips for YouTube Shorts, "
-    "Instagram Reels and more."
+st.write(
+    "Upload your video and prepare it for AI clipping."
 )
 
 st.divider()
 
-st.header("🎥 Video input")
+st.header("📁 Upload your video")
 
-video_url = st.text_input(
-    "Paste your YouTube video link",
-    placeholder="https://www.youtube.com/watch?v=..."
+video = st.file_uploader(
+    "Choose a video from your phone",
+    type=["mp4", "mov", "m4v", "webm"]
 )
 
-st.header("⚙️ Clip settings")
+if video is not None:
+    st.success("Video uploaded successfully!")
 
-clip_length = st.selectbox(
-    "Preferred clip length",
-    ["20 seconds", "30 seconds", "45 seconds", "60 seconds"]
-)
+    st.video(video)
 
-clip_count = st.selectbox(
-    "Number of clips",
-    [5, 10, 15, 20]
-)
+    st.write("**File name:**", video.name)
+    st.write(
+        "**File size:**",
+        round(video.size / (1024 * 1024), 2),
+        "MB"
+    )
 
-st.header("🔐 Creator permission")
+    st.divider()
 
-permission = st.checkbox(
-    "I own this video or have permission from "
-    "the copyright owner to process and edit it."
-)
+    st.header("⚙️ Clip settings")
 
-if st.button("🚀 Generate Clips", use_container_width=True):
+    duration = st.selectbox(
+        "Clip duration",
+        [20, 30, 45, 60],
+        format_func=lambda x: f"{x} seconds"
+    )
 
-    if not video_url:
-        st.error("Please enter a YouTube link.")
+    number = st.selectbox(
+        "Number of clips",
+        [5, 10, 15, 20]
+    )
 
-    elif not re.match(
-        r"^(https?://)?(www\.)?(youtube\.com|youtu\.be)/",
-        video_url.strip()
-    ):
-        st.error("Please enter a valid YouTube link.")
+    permission = st.checkbox(
+        "I own this video or have permission "
+        "to edit and process it."
+    )
 
-    elif not permission:
-        st.warning("Please confirm that you have permission.")
+    if st.button("🚀 Prepare Clips"):
+        if not permission:
+            st.warning("Please confirm your video rights.")
+        else:
+            st.success("Video is ready for processing!")
 
-    else:
-        st.success("Video link accepted!")
-        st.info(
-            "Your settings have been saved for this demo. "
-            "Automatic clip generation is coming in a future version."
-        )
+            st.write("Duration:", duration, "seconds")
+            st.write("Number of clips:", number)
 
-        st.write("**Selected settings**")
-        st.write("Clip length:", clip_length)
-        st.write("Number of clips:", clip_count)
+            st.info(
+                "Video upload and preview are working. "
+                "AI clip generation is the next development step."
+            )
+
+else:
+    st.info("Upload a video to get started.")
 
 st.divider()
 
 st.caption("ClipNova AI | Create. Clip. Share.")
-st.caption("Only process videos you own or are authorized to use.")
